@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>The Taschi Escape 🕯️</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      margin: 0;
+      font-family: "Arial", sans-serif;
+      background: linear-gradient(135deg, #1e1e2f, #3a2b58);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .app {
+      background: rgba(0,0,0,0.6);
+      padding: 30px;
+      border-radius: 15px;
+      max-width: 420px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 0 20px rgba(0,0,0,0.5);
+    }
+
+    h1 {
+      margin-top: 0;
+      font-size: 1.8em;
+    }
+
+    .era {
+      font-size: 1.1em;
+      margin-bottom: 10px;
+      color: #ffd1f0;
+    }
+
+    p {
+      line-height: 1.5;
+    }
+
+    input {
+      width: 80%;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      margin-top: 15px;
+      font-size: 1em;
+      text-align: center;
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 10px 25px;
+      border-radius: 20px;
+      border: none;
+      background: #ff5fa2;
+      color: white;
+      font-size: 1em;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #ff3d8b;
+    }
+
+    .error {
+      color: #ffb3b3;
+      margin-top: 10px;
+      min-height: 20px;
+    }
+
+    .final {
+      font-size: 1.2em;
+      color: #ffe27a;
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- Inhalt wird per JS geladen -->
+  </div>
+
+  <script>
+   const levels = [
+  {
+    era: "Logbuch I",
+    title: "Marcos Erinnerungslogbuch 🚐",
+    text: "Willkommen im Logbuch von Marco 🚐<br><br><strong>An welchem Datum haben wir gesagt: „Okay… wir gehören jetzt zusammen.“?</strong><br>(Format: TT.MM.JJJJ)",
+    answers: ["18.05.2025", "18.5.2025"]
+  },
+  {
+    era: "Logbuch II",
+    text: "Marco kennt viele Namen… aber einer ist legendär 😏<br><br><strong>Wie heißt unser besonderster Wesenname mit 23 Buchstaben?</strong>",
+    answers: ["pupskakaduwesenfurzloch"]
+  },
+  {
+    era: "Logbuch III",
+    text: "Selbst Gemüse findet seinen Weg zu uns 🥦<br><br><strong>Wo wurde unser besonderes Gemüsekuscheltier geboren?</strong>",
+    answers: [
+      "moustiers-sainte-marie",
+      "moustiers sainte marie",
+      "moustierssaintemarie"
+    ]
+  },
+  {
+    era: "Logbuch IV",
+    text: "Obwohl unser Internet häufig laggt 📡, flüchten wir in andere Welten.<br><br><strong>Wie heißen unsere beiden Helden?</strong>",
+    answers: [
+      "yoo-mi und gild",
+      "yoomi und gild",
+      "yoo-mi & gild",
+      "yoomi & gild",
+      "yoomi gild",
+      "yoo-mi gild"
+    ]
+  },
+  {
+    era: "Logbuch V",
+    text: "Manche Rituale sind wie Anker ⚓<br><br><strong>Was ist unsere typische Sonntagstradition?</strong><br>(erst holen wir etwas, dann schauen wir etwas)",
+    answers: [
+      "brötchen bei wendl und tagesschau",
+      "broetchen bei wendl und tagesschau",
+      "wendl und tagesschau",
+      "broetchen und tagesschau",
+      "brötchen und tagesschau"
+    ]
+  },
+  {
+    era: "Logbuch VI",
+    text: "Marco hat all deine Erinnerungen über uns gesammelt.<br><br>Nun bist du bereit für die nächste gemeinsame Erinnerung.<br><br><strong>Hinweis:</strong><br>- Es ist kein Datum von uns.<br>- Es ist kein Ort.<br>- Es ist ein Jahr.<br><br>Dieses Jahr steht für eine ganze Ära.<br>Für Musik. Für eine Künstlerin, die wir beide kennen.<br><br><strong>Welches Jahr sucht Marco?</strong>",
+    answers: ["1989"]
+  }
+];
+
+
+    let current = 0;
+
+    const app = document.getElementById("app");
+
+    function renderLevel() {
+      const lvl = levels[current];
+      app.innerHTML = `
+        <h1>${lvl.title || "Level " + (current + 1)}</h1>
+        <div class="era">Era: ${lvl.era}</div>
+        <p>${lvl.text}</p>
+        <input id="answer" placeholder="Deine Antwort hier..." />
+        <br>
+        <button onclick="checkAnswer()">Bestätigen</button>
+        <div class="error" id="error"></div>
+      `;
+    }
+
+    function normalize(str) {
+  return str
+    .toLowerCase()
+    .replace(/ä/g, "ae")
+    .replace(/ö/g, "oe")
+    .replace(/ü/g, "ue")
+    .replace(/ß/g, "ss")
+    .trim();
+}
+
+function checkAnswer() {
+  const input = normalize(document.getElementById("answer").value);
+  const error = document.getElementById("error");
+  const validAnswers = levels[current].answers.map(a => normalize(a));
+
+  if (validAnswers.includes(input)) {
+    current++;
+    if (current < levels.length) {
+      renderLevel();
+    } else {
+      renderFinal();
+    }
+  } else {
+    error.textContent = "Noch nicht ganz… denk an eure Erinnerungen 💭";
+  }
+}
+
+    function renderFinal() {
+  app.innerHTML = `
+    <h1>✨ Logbuch entschlüsselt! ✨</h1>
+    <p class="final">
+      Marco hat ein letztes Ziel notiert 🚐🕯️<br><br>
+      🎶 <strong>Candlelight Konzert – Taylor Swift Tribute</strong><br>
+      📍 <strong>Dresden</strong><br><br>
+      Für mein liebstes<br>
+      <strong>Pupskakaduwesenfurzloch</strong> 💛
+    </p>
+    <button onclick="confetti()">Feiern!</button>
+  `;
+}
+
+
+    function confetti() {
+      alert("🎉 Überraschung! 🎉");
+    }
+
+    renderLevel();
+  </script>
+</body>
+</html>
